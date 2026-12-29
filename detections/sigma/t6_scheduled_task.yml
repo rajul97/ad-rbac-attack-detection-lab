@@ -1,0 +1,21 @@
+title: Scheduled task created for persistence
+id: 6f3a1b2c-0006-4a10-9f01-ad1b00000006
+status: experimental
+description: A scheduled task is created (4698), often to run code again after reboot or on a timer as SYSTEM.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+author: Rajul Gupta
+date: 2026/12/29
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4698
+  condition: selection
+falsepositives:
+  - Software installers and administrators creating legitimate tasks
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1053.005

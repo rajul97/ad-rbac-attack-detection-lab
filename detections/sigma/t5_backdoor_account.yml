@@ -1,0 +1,31 @@
+title: New account created and quickly made an admin
+id: 6f3a1b2c-0005-4a10-9f01-ad1b00000005
+status: experimental
+description: A domain account is created (4720) and added to a privileged group shortly after, a common persistence backdoor.
+references:
+  - https://attack.mitre.org/techniques/T1136/002/
+author: Rajul Gupta
+date: 2026/12/29
+logsource:
+  product: windows
+  service: security
+detection:
+  create:
+    EventID: 4720
+  addpriv:
+    EventID:
+      - 4728
+      - 4732
+    TargetUserName:
+      - 'GG_Server_Admin'
+      - 'GG_Domain_Admin'
+      - 'Domain Admins'
+      - 'Administrators'
+  timeframe: 10m
+  condition: create and addpriv
+falsepositives:
+  - A legitimate new service account provisioned by an admin with a change ticket
+level: high
+tags:
+  - attack.persistence
+  - attack.t1136.002

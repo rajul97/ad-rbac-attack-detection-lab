@@ -1,0 +1,33 @@
+title: Tier 0 account logon on a non-Tier0 host
+id: 6f3a1b2c-0008-4a10-9f01-ad1b00000008
+status: experimental
+description: A Tier 0 account (Domain Admin) signs in interactively or over RDP on a host that is not a domain controller, breaking tiering or using stolen credentials.
+references:
+  - https://attack.mitre.org/techniques/T1078/002/
+author: Rajul Gupta
+date: 2026/12/29
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID:
+      - 4624
+      - 4625
+    LogonType:
+      - 2
+      - 7
+      - 10
+    TargetUserName:
+      - 't0.admin'
+      - 'labadmin'
+      - 'Administrator'
+  exclude_dc:
+    ComputerName|startswith: 'DC01'
+  condition: selection and not exclude_dc
+falsepositives:
+  - A ticketed break-glass logon to a workstation during an incident
+level: high
+tags:
+  - attack.privilege_escalation
+  - attack.t1078.002

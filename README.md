@@ -123,6 +123,13 @@ EventCode count
 ```
 4769 = Kerberos service tickets (T3), 4728 = member added to a group (T4), 4625 / 4771 = failed logon and Kerberos pre-auth failure (T1), 4720 = account created (T5).
 
+### Lab screenshot
+A real screenshot of DC01, the lab's domain controller (Windows Server 2022), during the build on 29 December 2026:
+
+![DC01 domain controller running Windows Server 2022, Server Manager open, during the live lab build on 29 December 2026](docs/images/dc01-server-manager.png)
+
+This is the only part captured as an image. The attacks, detections and the fix all ran from PowerShell and the in-guest Splunk CLI, so their proof is the text output above and in [`evidence/`](evidence/), not screenshots.
+
 ## Release 2: run the access model day to day
 Scripts and policies for the whole identity lifecycle and for keeping the model clean.
 

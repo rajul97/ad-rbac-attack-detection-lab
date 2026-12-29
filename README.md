@@ -1,5 +1,7 @@
 # AD RBAC attack and detection lab
 
+![AD RBAC Attack and Detection Lab: a Helpdesk account is abused into GG_Server_Admin, detected in Splunk, the RBAC is fixed, and the re-test is blocked](docs/images/banner.svg)
+
 A small Active Directory company (`lab.local`) with role-based access, built to tell one story: Helpdesk had too much access, an attacker used a Helpdesk account to become a server admin, I caught it in Splunk, fixed the access model, and ran the same attack again.
 
 The live run was on 29 December 2026 against an isolated lab (DC01 = 192.168.56.10, host-only network). Every number below comes from a file in [`evidence/`](evidence/). Nothing is invented.
@@ -20,6 +22,18 @@ The live run was on 29 December 2026 against an isolated lab (DC01 = 192.168.56.
 Before: Helpdesk held a write-member right on `GG_Server_Admin` (`ReadProperty, WriteProperty` on `member`), so a Helpdesk account could make itself a server admin. I proved it: the Helpdesk user `v.webb` self-added, and the group went from `b.cross, c.drake` to `v.webb, b.cross, c.drake`.
 
 After: that right is gone (Helpdesk ACEs on the group = 0). A fresh Helpdesk user (`w.xavier`) tried the same self-add and was blocked. Helpdesk can only reset Staff passwords now; server-admin membership is Tier 1 / Tier 0 work.
+
+```mermaid
+flowchart LR
+    HD["Helpdesk user<br/>Tier 2 (v.webb)"]
+    SA["GG_Server_Admin<br/>Tier 1 admin group"]
+    SRV["Server admin<br/>on DC01"]
+    HD -->|"write-member right<br/>(planted bug)"| SA --> SRV
+    SPL["Detected in Splunk<br/>4625 / 4769 / 4728 + Sysmon"]
+    FIX["RBAC fixed<br/>write-member right removed"]
+    RT["Re-test: blocked<br/>Insufficient access rights"]
+    SA -.-> SPL --> FIX --> RT
+```
 
 ## Attack timeline (UTC, from `evidence/test-log.csv`)
 `04:27:40` T1 spray and real Helpdesk logon, `04:27:41` T2 encoded PowerShell, `04:27:42` T3 service-ticket requests, `04:27:42` T4 self-add to GG_Server_Admin, `05:26:16` response and fix.

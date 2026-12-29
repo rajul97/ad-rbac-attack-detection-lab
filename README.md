@@ -27,6 +27,53 @@ After: that right is gone (Helpdesk ACEs on the group = 0). A fresh Helpdesk use
 
 *(This is the lab's own diagram animating, not a screenshot of results. Every number it shows comes from a file in [`evidence/`](evidence/).)*
 
+## The whole flow (attack to detect to respond)
+One picture of the full pipeline: the attacker's techniques, the Splunk detection for each, the honeytoken and correlation rule, then the response and the re-test.
+
+```mermaid
+flowchart TD
+    A["Attacker: Helpdesk user v.webb (Tier 2)"]
+    subgraph ATT["Attack techniques (MITRE ATT&CK)"]
+      T1["T1 Password spray<br/>T1110.003"]
+      T2["T2 Encoded PowerShell<br/>T1059.001"]
+      T3["T3 Kerberoast<br/>T1558.003"]
+      T4["T4 Add self to GG_Server_Admin<br/>T1098.007"]
+      T5["T5 Backdoor account<br/>T1136.002"]
+      T6["T6 Scheduled task<br/>T1053.005"]
+      T7["T7 Object ACL change<br/>T1222.001"]
+      T8["T8 Tier 0 logon — NOT TESTED<br/>T1078.002"]
+    end
+    subgraph DET["Detections (Splunk, index win)"]
+      D1["4625 / 4771"]
+      D2["Sysmon 1 / 4104"]
+      D3["4769 + RC4 and behaviour rules"]
+      D4["4728 / 4732"]
+      D5["4720"]
+      D6["4698"]
+      D7["5136"]
+      D8["4624 / 4625"]
+    end
+    HT["Honeytoken svc_sqladmin_old<br/>any use = alert"]
+    COR["Correlation rule<br/>notable when one actor trips 3+ stages in an hour"]
+    RESP["Response: Fix-PlantedWeakness.ps1<br/>disable, remove, reset, remove write-member right"]
+    RT["Re-test: same attack blocked<br/>Insufficient access rights"]
+
+    A --> T1 & T2 & T3 & T4 & T5 & T6 & T7 & T8
+    T1 --> D1
+    T2 --> D2
+    T3 --> D3
+    T4 --> D4
+    T5 --> D5
+    T6 --> D6
+    T7 --> D7
+    T8 --> D8
+    D1 & D2 & D3 & D4 & D5 & D6 & D7 & D8 --> COR
+    HT --> COR
+    COR --> RESP --> RT
+```
+
+Live run status: T1 to T4 ran on the lab with real evidence in [`evidence/`](evidence/); T5 to T8 are built and parse-checked, and T8 is marked NOT TESTED because it needs a workstation that is not built.
+
 ## Attack timeline (UTC, from `evidence/test-log.csv`)
 `04:27:40` T1 spray and real Helpdesk logon, `04:27:41` T2 encoded PowerShell, `04:27:42` T3 service-ticket requests, `04:27:42` T4 self-add to GG_Server_Admin, `05:26:16` response and fix.
 

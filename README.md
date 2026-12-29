@@ -23,17 +23,9 @@ Before: Helpdesk held a write-member right on `GG_Server_Admin` (`ReadProperty, 
 
 After: that right is gone (Helpdesk ACEs on the group = 0). A fresh Helpdesk user (`w.xavier`) tried the same self-add and was blocked. Helpdesk can only reset Staff passwords now; server-admin membership is Tier 1 / Tier 0 work.
 
-```mermaid
-flowchart LR
-    HD["Helpdesk user<br/>Tier 2 (v.webb)"]
-    SA["GG_Server_Admin<br/>Tier 1 admin group"]
-    SRV["Server admin<br/>on DC01"]
-    HD -->|"write-member right<br/>(planted bug)"| SA --> SRV
-    SPL["Detected in Splunk<br/>4625 / 4769 / 4728 + Sysmon"]
-    FIX["RBAC fixed<br/>write-member right removed"]
-    RT["Re-test: blocked<br/>Insufficient access rights"]
-    SA -.-> SPL --> FIX --> RT
-```
+![Animated walkthrough: the Helpdesk account is added to GG_Server_Admin through the planted write-member right and becomes a server admin, then the activity is detected in Splunk, the RBAC is fixed, and the re-test is blocked](docs/images/attack-chain.gif)
+
+*(This is the lab's own diagram animating, not a screenshot of results. Every number it shows comes from a file in [`evidence/`](evidence/).)*
 
 ## Attack timeline (UTC, from `evidence/test-log.csv`)
 `04:27:40` T1 spray and real Helpdesk logon, `04:27:41` T2 encoded PowerShell, `04:27:42` T3 service-ticket requests, `04:27:42` T4 self-add to GG_Server_Admin, `05:26:16` response and fix.

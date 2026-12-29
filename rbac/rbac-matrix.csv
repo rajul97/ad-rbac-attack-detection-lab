@@ -1,0 +1,13 @@
+Role,Resource,Allowed,Denied,BusinessReason,PermissionGroup
+HR_User,\\DC01\HR,Read and change files,Nothing else on this share,HR staff keep employee records,DL_HR_Modify
+HR_User,\\DC01\Finance,None,All access,HR does not need payment data,
+Finance_User,\\DC01\Finance,Read and change files,Nothing else on this share,Finance staff keep payment records,DL_Finance_Modify
+Finance_User,\\DC01\HR,None,All access,Employee records are private,
+Sales_User,\\DC01\HR and \\DC01\Finance,None,All access,Sales does not need these records,
+Helpdesk,Staff OU passwords,Reset password and unlock,Tier0 and Tier1 and Tier2 passwords,Helpdesk supports normal staff only,DL_Staff_PasswordReset
+Helpdesk,GG_Server_Admin membership,None,Add or remove members,Only a Tier 0 admin may approve server admins,
+Workstation_Admin,PC01,Local administrator,Admin rights on DC01,Desktop engineers fix workstations,DL_Workstation_LocalAdmin
+Server_Admin,\\DC01\ServerConfig$,Read and change files,Domain Admin rights,Server engineers keep server configuration,DL_Server_Admin
+Server_Admin,DC01 remote management,Remote PowerShell session,Domain Admin rights,Server engineers manage servers remotely,DL_Server_Admin
+Domain_Admin,Domain lab.local,Full control,Log on to workstations,Tier 0 work only and never on a workstation,
+SOC_ReadOnly,DC01 event logs,Read logs,Change AD objects or clear logs,Analysts need to investigate,DL_EventLog_Read

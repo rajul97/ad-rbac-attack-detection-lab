@@ -1,0 +1,64 @@
+# AD RBAC attack and detection lab
+
+A small Active Directory company (`lab.local`) with role-based access, built to tell one story: Helpdesk had too much access, an attacker used a Helpdesk account to become a server admin, I caught it in Splunk, fixed the access model, and ran the same attack again.
+
+The live run was on 29 December 2026 against an isolated lab (DC01 = 192.168.56.10, host-only network). Every number below comes from a file in [`evidence/`](evidence/). Nothing is invented.
+
+## Results
+| # | Test | ATT&CK | Evidence | Result |
+|---|------|--------|----------|--------|
+| 1 | T1 Password spray, then real Helpdesk logon | T1110.003 | `evidence/T1-password-spray.txt`, `splunk/T1-spray.txt` | Detected: 12 accounts failed pre-auth from one source in the same second; Splunk 4625/4771 = 37 |
+| 2 | T2 Encoded PowerShell (read-only) | T1059.001 | `evidence/T2-encoded-powershell-sysmon.txt`, `splunk/T2-4104.txt` | Detected: Sysmon event 1 captured the `-EncodedCommand`; 4104 script blocks = 588 |
+| 3 | T3 Kerberoast, RC4 rule (0x17) | T1558.003 | `evidence/T3-kerberoast-encryption.txt`, `splunk/T3-ruleA-rc4.txt` | Partial: caught 3 RC4 tickets, missed the AES-hardened one (`svc_sql` = 0x12) |
+| 4 | T3 Kerberoast, behaviour rule (3+ SPNs) | T1558.003 | `evidence/T3-kerberoast-encryption.txt` | Detected: flagged all 4 tickets whatever the encryption (`RULE_B_FIRES: True`) |
+| 5 | T4 Helpdesk adds itself to GG_Server_Admin | T1098.007 | `evidence/T4-privileged-group-add.txt`, `splunk/T4-group.txt` | Detected: event 4728, `GG_Server_Admin <- CN=Victor Webb,OU=Tier2`; group changes = 59 |
+| 6 | T4 re-run after the fix | T1098.007 | `evidence/response-and-retest.txt` | Blocked: "Insufficient access rights", so the same attack now fails |
+| 7 | RBAC allow/deny checks | — | `evidence/rbac-allow-deny-checks.txt` | 10 / 10 passed |
+| 8 | Response actions | — | `evidence/response-actions.csv` | 4 steps completed; Helpdesk write right removed |
+
+## RBAC before and after
+Before: Helpdesk held a write-member right on `GG_Server_Admin` (`ReadProperty, WriteProperty` on `member`), so a Helpdesk account could make itself a server admin. I proved it: the Helpdesk user `v.webb` self-added, and the group went from `b.cross, c.drake` to `v.webb, b.cross, c.drake`.
+
+After: that right is gone (Helpdesk ACEs on the group = 0). A fresh Helpdesk user (`w.xavier`) tried the same self-add and was blocked. Helpdesk can only reset Staff passwords now; server-admin membership is Tier 1 / Tier 0 work.
+
+## Attack timeline (UTC, from `evidence/test-log.csv`)
+`04:27:40` T1 spray and real Helpdesk logon, `04:27:41` T2 encoded PowerShell, `04:27:42` T3 service-ticket requests, `04:27:42` T4 self-add to GG_Server_Admin, `05:26:16` response and fix.
+
+## The Kerberoast finding
+One account requested tickets for all four service SPNs. Three came back RC4 (`0x17`). `svc_sql`, which is hardened to AES-only, came back AES256 (`0x12`). The RC4 rule missed the AES ticket. The behaviour rule, which fires on one account asking for three or more distinct SPNs, caught all four whatever the encryption. Full detail: [T3 detection](detections/splunk/T3-kerberoast.md).
+
+## Release 2: run the access model day to day
+Scripts and policies for the whole identity lifecycle and for keeping the model clean.
+
+Mover, leaver and temporary access: [Move-Employee](scripts/Move-Employee.ps1) changes a role and removes the old access, [Remove-Employee](scripts/Remove-Employee.ps1) offboards safely and never deletes, and [Grant-TemporaryAccess](scripts/Grant-TemporaryAccess.ps1) gives membership that expires on its own through an AD time-to-live.
+
+[Invoke-AccessReview](scripts/Invoke-AccessReview.ps1) is a read-only report of who is in each privileged group, with AGDLP vs direct membership, tier violations and stale accounts.
+
+Hardening GPOs ([05-Build-HardeningGpo](scripts/setup/05-Build-HardeningGpo.ps1)) turn off LLMNR, NetBIOS and SMBv1, block USB storage, set UAC and turn on Windows LAPS. [06-Install-Gmsa](scripts/setup/06-Install-Gmsa.ps1) adds a safer gMSA service account that is AES-only and rotates its own password.
+
+## Release 3: more attacks, detections and a dashboard
+Four more attacker techniques with matching detections, plus a decoy account and a correlation rule.
+
+The techniques are T5 backdoor account (T1136.002), T6 scheduled task (T1053.005), T7 object ACL change (T1222.001) and T8 Tier 0 logon off the DC (T1078.002). See [Invoke-PersistenceTests](scripts/attack/Invoke-PersistenceTests.ps1), which is safe and cleans up after itself.
+
+The honeytoken ([08-Create-Honeytoken](scripts/setup/08-Create-Honeytoken.ps1)) is a decoy account; any use of it is an alert with almost no false positives. The [correlation rule](detections/splunk/correlation-attack-chain.md) raises one notable when the same actor trips three or more attack stages in an hour. The [dashboard](dashboard/ad-rbac-attack-detection.xml) has a panel per test plus the honeytoken and the correlation. There is also a Tier 0 isolation GPO ([07-Build-Tier0-Isolation](scripts/setup/07-Build-Tier0-Isolation.ps1)) and a [daily admin runbook](docs/daily-admin-runbook.md).
+
+> Honesty note: T1 to T4 ran on the live lab, with the real evidence in [`evidence/`](evidence/). The Release 2 and Release 3 scripts and detections are written and PowerShell/YAML-parse-checked, but not all of them have run against the live directory yet. The offline lab blocks some steps, and the T8 workstation test needs a workstation that is not built. Anything not run live says so in its own file.
+
+## Architecture
+See [docs/architecture.md](docs/architecture.md) for the network, OU, AGDLP and attack-path diagrams.
+
+## What failed and what I learned
+See [docs/lessons-learned.md](docs/lessons-learned.md). The short version: one wrong permission was enough to cross a tier boundary; behaviour detection catches the Kerberoast that encryption-signature rules miss once an environment moves to AES; and you have to confirm logging works before you trust a "no alert".
+
+## Links
+- Reports: [incident report](docs/incident-report.md), [access review](docs/access-review-report.md), [GPO table](docs/gpo-table.md)
+- Detections: [Splunk](detections/splunk/), [Sigma](detections/sigma/)
+- Scripts: [onboarding](scripts/New-Employee.ps1), [RBAC build](scripts/setup/03-Build-Rbac.ps1), [attacks](scripts/attack/Invoke-AttackTests.ps1), [response](scripts/respond/Fix-PlantedWeakness.ps1)
+- Setup: [docs/setup.md](docs/setup.md)
+
+## Limits (honest)
+This is a small single-DC lab on an isolated host-only network, with one weakness planted on purpose for the exercise. The "normal" activity is a short scripted baseline, not real users. Pester 5 would not install inside the offline VM, so for the live run the RBAC test file (`tests/Rbac.Tests.ps1`) was mirrored by 10 plain-PowerShell checks. Run `Invoke-Pester` on any machine with Pester 5 to use the test file directly. See [`evidence/README.md`](evidence/README.md) for the full honest notes.
+
+## How this was built
+Built and tested by Rajul Gupta in an isolated home lab. All results come from the lab's own evidence files.

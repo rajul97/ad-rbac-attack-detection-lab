@@ -1,0 +1,36 @@
+=== STEP A: restore attacker v.webb to breached state ===
+=== STEP B: pre-fix, Helpdesk uses the weakness to self-add (should SUCCEED) ===
+PRE-FIX self-add: SUCCEEDED (weakness present, as expected)
+=== BEFORE FIX ===
+GG_Server_Admin members: v.webb,b.cross,c.drake
+Helpdesk ACEs on GG_Server_Admin: 1  rights: ReadProperty, WriteProperty
+=== RUN Fix-PlantedWeakness ===
+
+TimeUtc                      Step                                                                 
+-------                      ----                                                                 
+2026-12-29T05:26:16.1653504Z Disable v.webb                                                       
+2026-12-29T05:26:16.2191497Z Remove v.webb from GG_Server_Admin                                   
+2026-12-29T05:26:16.2459748Z Reset password for v.webb                                            
+2026-12-29T05:26:16.3191430Z Remove Helpdesk write right on GG_Server_Admin (the planted weakness)
+
+
+
+=== AFTER FIX ===
+GG_Server_Admin members: b.cross,c.drake
+v.webb enabled: False
+Helpdesk ACEs on GG_Server_Admin: 0
+=== RETEST T4 with fresh Helpdesk user w.xavier (should be BLOCKED) ===
+RETEST_T4: ADD BLOCKED -- GOOD. Insufficient access rights to perform the operation
+=== RBAC allow/deny checks ===
+Pester 5 not installed (guest has no internet). Equivalent plain-PowerShell checks:
+[PASS] AGDLP GG_HR_User in DL_HR_Modify
+[PASS] AGDLP DL_HR_Modify NOT in GG_HR_User
+[PASS] AGDLP GG_Server_Admin in DL_Server_Admin
+[PASS] AGDLP GG_SOC_ReadOnly in DL_EventLog_Read
+[PASS] Share Finance grants DL_Finance_Modify
+[PASS] Share HR absent from Finance ACL
+[PASS] Delegation Helpdesk reset on Staff OU
+[PASS] Delegation Helpdesk NONE on Tier0 OU
+[PASS] Weakness removed: no Helpdesk ACE on GG_Server_Admin
+[PASS] Tier0 Helpdesk not in Domain Admins (recursive)
+CHECKS: 10/10 passed

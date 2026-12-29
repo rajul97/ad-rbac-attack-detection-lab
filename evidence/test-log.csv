@@ -1,0 +1,5 @@
+"Id","Name","AttckId","StartUtc","EndUtc","Command","User","SourceMachine","Result"
+"T1","Password spray then one real login","T1110.003","2026-12-29T04:27:40.7795871Z","2026-12-29T04:27:41.8447543Z","10x bad logon (Wrong-Password-123!), then valid Helpdesk logon","LAB\v.webb","DC01","Spray sent to 10 users, real Helpdesk login succeeded"
+"T2","Base64 encoded PowerShell, read-only","T1059.001","2026-12-29T04:27:41.9388559Z","2026-12-29T04:27:42.5405436Z","powershell -EncodedCommand <base64 of: whoami; hostname>","LAB\Administrator","DC01","Ran, output: lab\administrator dc01"
+"T3","Request tickets for four service accounts","T1558.003","2026-12-29T04:27:42.5493429Z","2026-12-29T04:27:42.7650092Z","klist get for 4 SPNs within a few minutes","LAB\Administrator","DC01","Requested 4 service tickets"
+"T4","Helpdesk adds itself to GG_Server_Admin","T1098.007","2026-12-29T04:27:42.7831905Z","2026-12-29T04:27:42.8462207Z","Add-ADGroupMember GG_Server_Admin -Members v.webb (as Helpdesk)","LAB\v.webb","DC01","Added to GG_Server_Admin through the planted weakness"

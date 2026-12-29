@@ -1,0 +1,11 @@
+Role,RoleGroup,Department,JobTitle,OU
+HR_User,GG_HR_User,HR,HR Advisor,"OU=HR,OU=Staff"
+HR_User,GG_HR_User,HR,HR Manager,"OU=HR,OU=Staff"
+Finance_User,GG_Finance_User,Finance,Finance Analyst,"OU=Finance,OU=Staff"
+Finance_User,GG_Finance_User,Finance,Finance Manager,"OU=Finance,OU=Staff"
+Sales_User,GG_Sales_User,Sales,Sales Executive,"OU=Sales,OU=Staff"
+Sales_User,GG_Sales_User,Sales,Sales Manager,"OU=Sales,OU=Staff"
+SOC_ReadOnly,GG_SOC_ReadOnly,IT,SOC Analyst,"OU=IT,OU=Staff"
+Helpdesk,GG_Helpdesk,IT,Helpdesk Analyst,OU=Tier2
+Workstation_Admin,GG_Workstation_Admin,IT,Desktop Engineer,OU=Tier2
+Server_Admin,GG_Server_Admin,IT,Server Engineer,OU=Tier1

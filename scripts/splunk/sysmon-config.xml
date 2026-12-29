@@ -1,0 +1,25 @@
+<!-- Small Sysmon config for the lab. Logs process starts, network, and key file/registry events.
+     Simple on purpose so a reader can follow it. Install: sysmon -accepteula -i sysmon-config.xml -->
+<Sysmon schemaversion="4.90">
+  <EventFiltering>
+    <RuleGroup name="proc-create" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Image condition="image">powershell.exe</Image>
+        <Image condition="image">pwsh.exe</Image>
+        <Image condition="image">cmd.exe</Image>
+        <Image condition="image">wscript.exe</Image>
+        <Image condition="image">cscript.exe</Image>
+        <Image condition="image">rundll32.exe</Image>
+        <Image condition="image">klist.exe</Image>
+      </ProcessCreate>
+    </RuleGroup>
+    <ProcessCreate onmatch="exclude">
+      <CommandLine condition="contains">SplunkUniversalForwarder</CommandLine>
+    </ProcessCreate>
+    <NetworkConnect onmatch="include">
+      <Image condition="image">powershell.exe</Image>
+    </NetworkConnect>
+    <FileCreateTime onmatch="exclude"/>
+    <RegistryEvent onmatch="exclude"/>
+  </EventFiltering>
+</Sysmon>

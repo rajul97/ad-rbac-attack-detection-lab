@@ -1,0 +1,14 @@
+[T1] Spray sent to 10 users, real Helpdesk login succeeded
+[T2] Ran, output: lab\administrator dc01
+[T3] Requested 4 service tickets
+[T4] Added to GG_Server_Admin through the planted weakness
+Saved 4 rows to C:\LabEvidence\test-log.csv
+
+Id AttckId   Result                                               
+-- -------   ------                                               
+T1 T1110.003 Spray sent to 10 users, real Helpdesk login succeeded
+T2 T1059.001 Ran, output: lab\administrator dc01                  
+T3 T1558.003 Requested 4 service tickets                          
+T4 T1098.007 Added to GG_Server_Admin through the planted weakness
+
+

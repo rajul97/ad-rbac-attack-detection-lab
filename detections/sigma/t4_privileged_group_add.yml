@@ -1,0 +1,30 @@
+title: Member added to a privileged group
+id: 6f3a1b2c-0004-4a10-9f01-ad1b00000004
+status: experimental
+description: A user is added to a sensitive group such as GG_Server_Admin or Domain Admins.
+references:
+  - https://attack.mitre.org/techniques/T1098/007/
+author: Rajul Gupta
+date: 2026/12/28
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID:
+      - 4728
+      - 4732
+    TargetUserName:
+      - 'GG_Server_Admin'
+      - 'GG_Domain_Admin'
+      - 'Domain Admins'
+      - 'Enterprise Admins'
+      - 'Administrators'
+      - 'Server Operators'
+  condition: selection
+falsepositives:
+  - A real administrator adding a new server engineer with a change ticket
+level: high
+tags:
+  - attack.persistence
+  - attack.t1098.007

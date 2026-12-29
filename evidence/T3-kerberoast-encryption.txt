@@ -1,0 +1,14 @@
+
+Time     Acct                    Svc        Enc  Cli
+----     ----                    ---        ---  ---
+05:02:13 Administrator@LAB.LOCAL svc_sql    0x12 ::1
+05:02:14 Administrator@LAB.LOCAL svc_web    0x17 ::1
+05:02:14 Administrator@LAB.LOCAL svc_backup 0x17 ::1
+05:02:14 Administrator@LAB.LOCAL svc_report 0x17 ::1
+
+
+
+ENC_SUMMARY (0x17=RC4 0x12=AES256 0x11=AES128): 0x17=3  0x12=1
+DISTINCT_SPN_BY_ACCOUNT:
+  Administrator@LAB.LOCAL: 4 distinct SPNs [svc_backup, svc_report, svc_sql, svc_web]
+RULE_B_FIRES (>=3 distinct SPNs by one account): True

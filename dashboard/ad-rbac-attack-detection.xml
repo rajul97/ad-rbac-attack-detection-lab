@@ -1,0 +1,133 @@
+<dashboard version="1.1" theme="light">
+  <label>AD RBAC Attack Detection</label>
+  <description>Live view of the attack tests (T1-T8), the honeytoken and the attack-chain correlation. Index: win.</description>
+  <row>
+    <panel>
+      <title>T1 Password spray - failed users per source (last 24h)</title>
+      <table>
+        <search>
+          <query>index=win sourcetype="WinEventLog:Security" (EventCode=4625 OR EventCode=4771)
+| eval user=coalesce(Account_Name, TargetUserName)
+| search user!="-" NOT user="*$"
+| stats dc(user) AS users_failed values(user) AS tried by src_ip
+| where users_failed>=8</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+        <option name="count">10</option>
+      </table>
+    </panel>
+    <panel>
+      <title>T4 Members added to privileged groups</title>
+      <table>
+        <search>
+          <query>index=win sourcetype="WinEventLog:Security" (EventCode=4728 OR EventCode=4732)
+| eval group=coalesce(Group_Name,TargetUserName)
+| search group IN ("GG_Server_Admin","Domain Admins","GG_Domain_Admin","Administrators","Server Operators")
+| table _time group Member_Name Subject_User_Name</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>T2 Encoded PowerShell (Sysmon 1)</title>
+      <table>
+        <search>
+          <query>index=win source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 Image="*\\powershell.exe"
+| eval cl=lower(CommandLine) | search cl="*-enc*" OR cl="*frombase64*"
+| table _time Computer User CommandLine</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>T3 Many service tickets by one user (10m buckets)</title>
+      <table>
+        <search>
+          <query>index=win sourcetype="WinEventLog:Security" EventCode=4769 NOT Service_Name="krbtgt" NOT Service_Name="*$"
+| bin _time span=10m
+| stats dc(Service_Name) AS services values(Service_Name) AS names by _time Account_Name
+| where services>=3</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>T5 New accounts created (review service-looking names)</title>
+      <table>
+        <search>
+          <query>index=win sourcetype="WinEventLog:Security" EventCode=4720
+| eval newacct=coalesce(Target_User_Name,TargetUserName)
+| table _time Subject_User_Name newacct</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>T6 Scheduled tasks created</title>
+      <table>
+        <search>
+          <query>index=win sourcetype="WinEventLog:Security" EventCode=4698
+| table _time Subject_User_Name Task_Name</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>T7 Directory object ACL changes</title>
+      <table>
+        <search>
+          <query>index=win sourcetype="WinEventLog:Security" EventCode=5136 Attribute_LDAP_Display_Name="nTSecurityDescriptor"
+| table _time Subject_User_Name Object_DN Operation_Type</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>T8 Tier 0 account logon off the DC</title>
+      <table>
+        <search>
+          <query>index=win sourcetype="WinEventLog:Security" (EventCode=4624 OR EventCode=4625)
+| eval acct=coalesce(Target_User_Name,TargetUserName)
+| search acct IN ("t0.admin","labadmin","Administrator") AND Logon_Type IN (2,7,10) AND Computer!="DC01*"
+| table _time acct Computer Logon_Type EventCode</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>HONEYTOKEN - any use of svc_sqladmin_old (should always be empty)</title>
+      <table>
+        <search>
+          <query>index=win sourcetype="WinEventLog:Security"
+| eval acct=coalesce(Target_User_Name,TargetUserName,Account_Name,Service_Name)
+| search acct="svc_sqladmin_old" OR Service_Name="svc_sqladmin_old"
+| table _time EventCode acct Client_Address Subject_User_Name</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>CORRELATION - one actor touching 3+ attack stages in 60m</title>
+      <table>
+        <search>
+          <query>index=win sourcetype="WinEventLog:Security"
+| eval stage=case(EventCode=4625 OR EventCode=4771,"T1_spray",EventCode=4769,"T3_ticket",(EventCode=4728 OR EventCode=4732),"T4_group",EventCode=4720,"T5_newacct",EventCode=4698,"T6_task",EventCode=5136,"T7_acl")
+| where isnotnull(stage)
+| eval actor=coalesce(Subject_User_Name,Account_Name,Target_User_Name)
+| bin _time span=60m
+| stats dc(stage) AS stages values(stage) AS chain by actor _time
+| where stages>=3</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</dashboard>

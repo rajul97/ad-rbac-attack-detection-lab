@@ -1,0 +1,28 @@
+title: One account requests many service tickets quickly
+id: 6f3a1b2c-0003-4a10-9f01-ad1b00000003
+status: experimental
+description: >
+  One account asks for service tickets for several service accounts in a short time.
+  This behaviour rule works even when tickets are AES, unlike the older RC4 (0x17) rule.
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+author: Rajul Gupta
+date: 2026/12/28
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+  filter_machine:
+    ServiceName|endswith: '$'
+  filter_krbtgt:
+    ServiceName: 'krbtgt'
+  timeframe: 10m
+  condition: selection and not filter_machine and not filter_krbtgt | count(ServiceName) by TargetUserName >= 3
+falsepositives:
+  - A user opening many applications at logon
+level: medium
+tags:
+  - attack.credential_access
+  - attack.t1558.003

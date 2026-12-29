@@ -1,0 +1,5 @@
+"TimeUtc","Step","Done"
+"2026-12-29T05:26:16.1653504Z","Disable v.webb","True"
+"2026-12-29T05:26:16.2191497Z","Remove v.webb from GG_Server_Admin","True"
+"2026-12-29T05:26:16.2459748Z","Reset password for v.webb","True"
+"2026-12-29T05:26:16.3191430Z","Remove Helpdesk write right on GG_Server_Admin (the planted weakness)","True"

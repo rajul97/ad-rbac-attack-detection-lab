@@ -1,0 +1,25 @@
+title: PowerShell started with an encoded command
+id: 6f3a1b2c-0002-4a10-9f01-ad1b00000002
+status: experimental
+description: A process starts powershell.exe with an encoded command, often used to hide the script.
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+author: Rajul Gupta
+date: 2026/12/28
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\powershell.exe'
+    CommandLine|contains:
+      - ' -enc '
+      - ' -EncodedCommand '
+      - 'FromBase64String'
+  condition: selection
+falsepositives:
+  - Some installers and management tools use encoded commands
+level: medium
+tags:
+  - attack.execution
+  - attack.t1059.001

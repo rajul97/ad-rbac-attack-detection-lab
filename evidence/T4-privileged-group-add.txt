@@ -1,0 +1,6 @@
+29/12/2026 01:59:36 DL_Server_Admin                        CN=GG_Server_Admin,OU=Groups,DC=lab,DC=local             S-1
+29/12/2026 02:01:15 Remote Management Users                CN=GG_Server_Admin,OU=Groups,DC=lab,DC=local             S-1
+29/12/2026 02:04:50 GG_Helpdesk                            CN=Victor Webb,OU=Tier2,DC=lab,DC=local                  S-1
+29/12/2026 02:04:52 GG_Server_Admin                        CN=Bella Cross,OU=Tier1,DC=lab,DC=local                  S-1
+29/12/2026 02:04:52 GG_Server_Admin                        CN=Callum Drake,OU=Tier1,DC=lab,DC=local                 S-1
+29/12/2026 04:27:42 GG_Server_Admin                        CN=Victor Webb,OU=Tier2,DC=lab,DC=local                  S-1

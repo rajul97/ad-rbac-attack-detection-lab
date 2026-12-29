@@ -1,0 +1,12 @@
+# Lab secrets and large files never belong in this repo
+private/
+*.pw
+*secret*
+*.iso
+*.vdi
+*.vmdk
+*.msi
+*.evtx
+*.key
+*.pem
+.superpowers/

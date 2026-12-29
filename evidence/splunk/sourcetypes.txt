@@ -1,0 +1,6 @@
+ 
+                     sourcetype                      count
+---------------------------------------------------- -----
+WinEventLog:Microsoft-Windows-PowerShell/Operational  2050
+WinEventLog:Security                                 11059
+WinEventLog:System                                    1979

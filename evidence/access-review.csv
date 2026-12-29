@@ -1,0 +1,13 @@
+"Group","Member","MemberType","HowAdded","Enabled","LastLogon","Title"
+"Administrators","Administrator","user","DIRECT user in DL_/built-in group (review)","True","2026-12-29",
+"Administrators","Domain Admins","group","nested group",,"never",""
+"Administrators","Enterprise Admins","group","nested group",,"never",""
+"Administrators","labadmin","user","DIRECT user in DL_/built-in group (review)","True","2026-12-29",
+"DL_EventLog_Read","GG_SOC_ReadOnly","group","AGDLP role group (OK)",,"never",""
+"DL_Server_Admin","GG_Server_Admin","group","AGDLP role group (OK)",,"never",""
+"Domain Admins","Administrator","user","DIRECT user in DL_/built-in group (review)","True","2026-12-29",
+"Domain Admins","GG_Domain_Admin","group","nested group",,"never",""
+"GG_Server_Admin","b.cross","user","direct user in GG_ role group (OK under AGDLP)","True","never","Server Engineer"
+"GG_Server_Admin","c.drake","user","direct user in GG_ role group (OK under AGDLP)","True","never","Server Engineer"
+"GG_Workstation_Admin","a.bell2","user","direct user in GG_ role group (OK under AGDLP)","True","never","Desktop Engineer"
+"GG_Workstation_Admin","z.abbott","user","direct user in GG_ role group (OK under AGDLP)","True","never","Desktop Engineer"

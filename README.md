@@ -80,6 +80,49 @@ Live run status: T1 to T4 ran on the lab with real evidence in [`evidence/`](evi
 ## The Kerberoast finding
 One account requested tickets for all four service SPNs. Three came back RC4 (`0x17`). `svc_sql`, which is hardened to AES-only, came back AES256 (`0x12`). The RC4 rule missed the AES ticket. The behaviour rule, which fires on one account asking for three or more distinct SPNs, caught all four whatever the encryption. Full detail: [T3 detection](detections/splunk/T3-kerberoast.md).
 
+## Evidence (real output from the run)
+These are actual excerpts from the files in [`evidence/`](evidence/), copied as-is, not screenshots and not edited. Each block names its source file. For live GUI screenshots (Splunk search page, AD Users and Computers), see the honesty note near the end: those have to come from the lab itself.
+
+T4, the Helpdesk user added to the Tier 1 admin group (`evidence/T4-privileged-group-add.txt`):
+```
+29/12/2026 04:27:42 GG_Server_Admin   CN=Victor Webb,OU=Tier2,DC=lab,DC=local
+```
+
+Fix and re-test, before and after (`evidence/response-and-retest.txt`):
+```
+=== BEFORE FIX ===
+GG_Server_Admin members: v.webb,b.cross,c.drake
+Helpdesk ACEs on GG_Server_Admin: 1  rights: ReadProperty, WriteProperty
+=== AFTER FIX ===
+GG_Server_Admin members: b.cross,c.drake
+v.webb enabled: False
+Helpdesk ACEs on GG_Server_Admin: 0
+=== RETEST T4 with fresh Helpdesk user w.xavier ===
+RETEST_T4: ADD BLOCKED -- GOOD. Insufficient access rights to perform the operation
+```
+
+Kerberoast ticket encryption, RC4 vs AES (`evidence/T3-kerberoast-encryption.txt`):
+```
+Time     Acct                    Svc        Enc  Cli
+05:02:13 Administrator@LAB.LOCAL svc_sql    0x12 ::1
+05:02:14 Administrator@LAB.LOCAL svc_web    0x17 ::1
+05:02:14 Administrator@LAB.LOCAL svc_backup 0x17 ::1
+05:02:14 Administrator@LAB.LOCAL svc_report 0x17 ::1
+ENC_SUMMARY (0x17=RC4 0x12=AES256): 0x17=3  0x12=1
+RULE_B_FIRES (>=3 distinct SPNs by one account): True
+```
+
+Real Splunk event counts ingested during the run (`evidence/splunk/eventcodes.txt`):
+```
+EventCode count
+     4769    88
+     4728    37
+     4720    39
+     4625    24
+     4771    13
+```
+4769 = Kerberos service tickets (T3), 4728 = member added to a group (T4), 4625 / 4771 = failed logon and Kerberos pre-auth failure (T1), 4720 = account created (T5).
+
 ## Release 2: run the access model day to day
 Scripts and policies for the whole identity lifecycle and for keeping the model clean.
 

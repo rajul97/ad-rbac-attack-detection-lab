@@ -16,5 +16,5 @@ index=win sourcetype="WinEventLog:Security"
 
 ## Notes
 - Why it is strong: normal detections have to separate attacker activity from a busy, noisy baseline. A honeytoken has no baseline; it should generate zero events, ever. One event means someone found the bait (it has an SPN, so it shows up in a Kerberoast scan) and tried to use it.
-- Response: treat a single hit as a real incident. Find the source address and the account that requested the ticket or tried the logon, and work outfrom there.
+- Response: treat a single hit as a real incident. Find the source address and the account that requested the ticket or tried the logon, and work out from there.
 - Keep it quiet: do not add the honeytoken to documentation that normal staff read, or it stops being secret. It carries an `info` tag in AD so the SOC can recognise it.

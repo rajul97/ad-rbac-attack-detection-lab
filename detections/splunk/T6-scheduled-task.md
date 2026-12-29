@@ -17,6 +17,6 @@ index=win (source="*Sysmon*" EventCode=1 Image="*schtasks.exe")
 ```
 
 ## Notes
-- Logic: 4698 fires when a task is created. Tasks that run as SYSTEM, at startup, or launch `powershell.exe`/`cmd.exe` deserve a look. The lab task is named `WindowsUpdateHealthCheck` and runs as SYSTEM at startup, a classic disguise.
+- Logic: 4698 fires when a task is created. Tasks that run as SYSTEM, at startup, or launch `powershell.exe`/`cmd.exe` deserve a look. The lab task is named `WindowsUpdateHealthCheck` and runs as SYSTEM at startup, a common disguise.
 - False positives: software installers and admins create tasks too. Filter known-good task names and publishers.
 - Limits: 4698 needs the "Other Object Access Events" / task auditing; the Sysmon view needs Sysmon. Both are set up in the lab.
